@@ -24,6 +24,13 @@
   --mute: #AEBBDD;
   --line: rgba(255, 255, 255, 0.13);
   --card: rgba(255, 255, 255, 0.06);
+  --card-elevated: rgba(255, 255, 255, 0.095);
+  --card-border-top: rgba(255, 255, 255, 0.18);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px -16px rgba(2, 8, 26, 0.65);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 32px -14px rgba(2, 8, 26, 0.8);
+  --ticker-bg: #071536;
+  --ticker-border: rgba(242, 183, 5, 0.25);
+  --net-ring: rgba(255, 255, 255, 0.08);
 
   --dur-court: 180ms;
   --dur-moyen: 320ms;
@@ -35,11 +42,18 @@
   :root:not([data-theme="dark"]):not([data-theme="black"]) {
     --noir: #0B1F4B;
     --noir2: #E3ECFC;
-    --bg: #FFFFFF;
+    --bg: #F7F9FE;
     --txt: #0B1F4B;
     --mute: #4A5C86;
-    --line: rgba(11, 31, 75, 0.16);
-    --card: #F4F7FD;
+    --line: rgba(11, 31, 75, 0.12);
+    --card: #FFFFFF;
+    --card-elevated: #FFFFFF;
+    --card-border-top: rgba(11, 31, 75, 0.16);
+    --shadow-card: 0 8px 24px -14px rgba(11, 31, 75, 0.14);
+    --shadow-card-hover: 0 14px 30px -12px rgba(11, 31, 75, 0.22);
+    --ticker-bg: #0B1F4B;
+    --ticker-border: rgba(242, 183, 5, 0.25);
+    --net-ring: rgba(11, 31, 75, 0.08);
     color-scheme: light;
   }
 }
@@ -52,17 +66,31 @@
   --mute: #9AA7C7;
   --line: rgba(255, 255, 255, 0.16);
   --card: rgba(255, 255, 255, 0.07);
+  --card-elevated: rgba(255, 255, 255, 0.11);
+  --card-border-top: rgba(255, 255, 255, 0.2);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -16px rgba(0, 0, 0, 0.9);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 16px 30px -14px rgba(0, 0, 0, 0.95);
+  --ticker-bg: #071536;
+  --ticker-border: rgba(242, 183, 5, 0.25);
+  --net-ring: rgba(255, 255, 255, 0.08);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
   --noir: #0B1F4B;
   --noir2: #E3ECFC;
-  --bg: #FFFFFF;
+  --bg: #F7F9FE;
   --txt: #0B1F4B;
   --mute: #4A5C86;
-  --line: rgba(11, 31, 75, 0.16);
-  --card: #F4F7FD;
+  --line: rgba(11, 31, 75, 0.12);
+  --card: #FFFFFF;
+  --card-elevated: #FFFFFF;
+  --card-border-top: rgba(11, 31, 75, 0.16);
+  --shadow-card: 0 8px 24px -14px rgba(11, 31, 75, 0.14);
+  --shadow-card-hover: 0 14px 30px -12px rgba(11, 31, 75, 0.22);
+  --ticker-bg: #0B1F4B;
+  --ticker-border: rgba(242, 183, 5, 0.25);
+  --net-ring: rgba(11, 31, 75, 0.08);
   color-scheme: light;
 }
 
@@ -126,14 +154,32 @@ h4 {
 }
 
 /* ==========================================================================
+   Surfaces & Élévation studio des cartes
+   ========================================================================== */
+.sankofa-card {
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--dur-court) var(--ease-sortie),
+    box-shadow var(--dur-court) var(--ease-sortie),
+    background-color var(--dur-court) var(--ease-sortie);
+}
+
+.sankofa-card:hover {
+  background-color: var(--card-elevated);
+  border-color: rgba(47, 107, 255, 0.42);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ==========================================================================
    Bandeau d'annonces défilant (GPU transform uniquement)
    ========================================================================== */
 .sankofa-ticker {
-  background-color: var(--accent);
-  color: #FFFFFF;
+  background-color: var(--ticker-bg);
+  border-bottom: 1px solid var(--ticker-border);
+  color: #F2F6FF;
   display: flex;
   align-items: center;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   position: relative;
   z-index: 20;
 }
@@ -271,13 +317,17 @@ html[data-presentation="true"] .wrap {
 .sankofa-node-c {
   stroke: var(--txt);
   stroke-width: 0;
-  transition: stroke-width var(--dur-court) var(--ease-sortie), opacity var(--dur-court) ease;
+  transition: stroke var(--dur-court) var(--ease-sortie), stroke-width var(--dur-court) var(--ease-sortie), opacity var(--dur-court) ease;
 }
 
-.sankofa-node.sel .sankofa-node-c,
 .sankofa-node:hover .sankofa-node-c,
 .sankofa-node:focus-visible .sankofa-node-c {
-  stroke-width: 4;
+  stroke-width: 3.5;
+}
+
+.sankofa-node.sel .sankofa-node-c {
+  stroke: var(--gold);
+  stroke-width: 3.5;
 }
 
 .sankofa-node.fade .sankofa-node-c {

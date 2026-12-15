@@ -18,6 +18,10 @@ import {
   type GraphLinkData,
   type GraphNodeData,
 } from "./network-utils";
+import {
+  NetworkSvgDefsAndRings,
+  NODE_SHEEN_GRADIENT_ID,
+} from "./NetworkSvgLayers";
 
 interface SimNode extends SimulationNodeDatum {
   id: string;
@@ -156,6 +160,7 @@ export function ForceNetworkCanvas({
       role="group"
       aria-label="Réseau des communautés partenaires de l'IFT. Sélectionnez un nœud pour voir sa fiche."
     >
+      <NetworkSvgDefsAndRings />
       <g>
         {links.map((link) => {
           const a = coordLookup.get(link.sourceId);
@@ -228,12 +233,34 @@ export function ForceNetworkCanvas({
               />
             ) : null}
 
+            {isSelected ? (
+              <circle
+                cx={pos.x}
+                cy={pos.y}
+                r={node.radius + 5}
+                fill="none"
+                stroke="var(--gold)"
+                strokeWidth={1.5}
+                strokeOpacity={0.55}
+                pointerEvents="none"
+              />
+            ) : null}
+
             <circle
               className="sankofa-node-c"
               cx={pos.x}
               cy={pos.y}
               r={node.radius}
               fill={node.colorHex}
+            />
+
+            <circle
+              cx={pos.x}
+              cy={pos.y}
+              r={node.radius}
+              fill={`url(#${NODE_SHEEN_GRADIENT_ID})`}
+              opacity={node.isDimmed ? 0.42 : 1}
+              pointerEvents="none"
             />
 
             <text

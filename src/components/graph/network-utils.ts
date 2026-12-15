@@ -9,6 +9,19 @@ export const IFT_NODE_ID = "ift";
 export type YearFilter = "all" | "2025" | "2026";
 export type DomainFilter = "all" | CommunityDomain;
 
+export const DOMAIN_LEGEND: ReadonlyArray<{
+  domain: CommunityDomain;
+  shortLabel: string;
+  colorHex: string;
+}> = [
+  { domain: "ia", shortLabel: "IA & Data", colorHex: "#9B6BFF" },
+  { domain: "web", shortLabel: "Web & Mobile", colorHex: "#4C8DFF" },
+  { domain: "design", shortLabel: "Design", colorHex: "#F06FA8" },
+  { domain: "cyber", shortLabel: "Cybersécurité", colorHex: "#C2455A" },
+  { domain: "entre", shortLabel: "Entrepreneuriat", colorHex: "#F28C28" },
+  { domain: "impact", shortLabel: "Impact social", colorHex: "#1E9E6A" },
+];
+
 export interface GraphNodeData {
   id: string;
   label: string;

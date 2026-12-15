@@ -52,7 +52,7 @@ export function EventCard({
   return (
     <article
       style={{ borderTopColor: accentColor, borderTopWidth: "5px" }}
-      className={`flex flex-col justify-between gap-3.5 rounded-[18px] border bg-[var(--card)] p-4.5 transition-colors ${
+      className={`sankofa-card flex flex-col justify-between gap-3.5 rounded-[18px] border bg-[var(--card)] p-4.5 ${
         highlighted ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/40" : "border-[var(--line)]"
       }`}
     >

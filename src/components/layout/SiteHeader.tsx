@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ShieldCheck, X } from "lucide-react";
+import { Contrast, Menu, Moon, Search, ShieldCheck, Sun, X, type LucideIcon } from "lucide-react";
 import {
   useDemo,
   useSession,
@@ -26,10 +26,15 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: fr.nav.admin, matchPrefix: "/admin" },
 ];
 
-const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
-  { value: "light", label: fr.themes.light },
-  { value: "dark", label: fr.themes.dark },
-  { value: "black", label: fr.themes.black },
+const THEME_OPTIONS: Array<{
+  value: ThemeMode;
+  label: string;
+  ariaLabel: string;
+  Icon: LucideIcon;
+}> = [
+  { value: "light", label: fr.themes.light, ariaLabel: "Thème Clair", Icon: Sun },
+  { value: "dark", label: fr.themes.dark, ariaLabel: "Thème Sombre", Icon: Moon },
+  { value: "black", label: fr.themes.black, ariaLabel: "Thème Noir AMOLED", Icon: Contrast },
 ];
 
 export function SiteHeader() {
@@ -55,10 +60,10 @@ export function SiteHeader() {
 
   return (
     <header className="no-print border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-sm">
-      <div className="wrap flex min-h-[70px] flex-wrap items-center justify-between gap-3 py-3">
+      <div className="mx-auto flex min-h-[68px] max-w-[1220px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-5 md:flex-nowrap">
         <Link
           href="/"
-          className="flex min-h-[44px] items-center gap-2.5 font-display text-[1.05rem] font-extrabold text-[var(--txt)] no-underline"
+          className="flex min-h-[44px] shrink-0 items-center gap-2.5 font-display text-[1.05rem] font-extrabold text-[var(--txt)] no-underline"
         >
           <span
             aria-hidden="true"
@@ -66,56 +71,59 @@ export function SiteHeader() {
           >
             {fr.brand.shortCode}
           </span>
-          <span className="leading-tight">
+          <span className="leading-tight whitespace-nowrap">
             Sankofa{" "}
-            <span className="hidden font-normal text-[var(--mute)] sm:inline">
-              · Mémoire des communautés
+            <span className="hidden font-normal text-[var(--mute)] xl:inline">
+              · IFT Lomé
             </span>
           </span>
         </Link>
 
         {/* Actions desktop + toggle mobile */}
-        <div className="flex items-center gap-2 md:order-3">
+        <div className="flex shrink-0 items-center gap-2 md:order-3">
           <button
             type="button"
             onClick={openSearch}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-medium text-[var(--txt)] transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-medium text-[var(--txt)] whitespace-nowrap transition-colors hover:border-[var(--accent)]"
             aria-label="Rechercher dans la mémoire des communautés (Ctrl K)"
           >
             <Search className="h-4 w-4 text-[var(--mute)]" aria-hidden="true" />
-            <span className="hidden sm:inline">Rechercher</span>
-            <kbd className="hidden rounded border border-[var(--line)] px-1.5 py-0.5 text-[0.7rem] font-medium text-[var(--mute)] lg:inline">
+            <span className="hidden lg:inline">Rechercher</span>
+            <kbd className="hidden rounded border border-[var(--line)] px-1.5 py-0.5 text-[0.7rem] font-medium text-[var(--mute)] xl:inline">
               Ctrl K
             </kbd>
           </button>
 
           <div
-            className="hidden items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] p-1 sm:flex"
+            className="hidden shrink-0 items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] p-1 sm:flex"
             role="group"
             aria-label="Choisir le thème"
           >
             {THEME_OPTIONS.map((opt) => {
               const active = theme === opt.value;
+              const Icon = opt.Icon;
               return (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setTheme(opt.value, true)}
                   aria-pressed={active}
-                  className={`min-h-[32px] cursor-pointer rounded-full border-0 px-3 py-1 text-xs font-semibold transition-colors ${
+                  aria-label={opt.ariaLabel}
+                  title={opt.ariaLabel}
+                  className={`inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border-0 transition-colors ${
                     active
                       ? "bg-[var(--accent)] text-white"
                       : "bg-transparent text-[var(--mute)] hover:text-[var(--txt)]"
                   }`}
                 >
-                  {opt.label}
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </button>
               );
             })}
           </div>
 
           <span
-            className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold lg:inline-flex ${roleBadgeColor}`}
+            className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold lg:inline-flex ${roleBadgeColor}`}
             title={`Session active : ${actor.fullName}`}
           >
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -141,7 +149,7 @@ export function SiteHeader() {
         {/* Navigation desktop */}
         <nav
           aria-label="Navigation principale"
-          className="hidden items-center gap-1 md:order-2 md:flex"
+          className="hidden shrink-0 items-center gap-1 md:order-2 md:flex"
         >
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item);
@@ -150,7 +158,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-sm font-medium no-underline transition-colors ${
+                className={`inline-flex min-h-[40px] items-center rounded-full px-3 py-1.5 text-[0.88rem] font-medium whitespace-nowrap no-underline transition-colors ${
                   active
                     ? "bg-[var(--accent)] text-white"
                     : "text-[var(--mute)] hover:bg-[var(--card)] hover:text-[var(--txt)]"
@@ -198,19 +206,22 @@ export function SiteHeader() {
             >
               {THEME_OPTIONS.map((opt) => {
                 const active = theme === opt.value;
+                const Icon = opt.Icon;
                 return (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setTheme(opt.value, true)}
                     aria-pressed={active}
-                    className={`min-h-[38px] rounded-full px-3 text-xs font-semibold ${
+                    aria-label={opt.ariaLabel}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
                       active
                         ? "bg-[var(--accent)] text-white"
                         : "text-[var(--mute)]"
                     }`}
                   >
-                    {opt.label}
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}

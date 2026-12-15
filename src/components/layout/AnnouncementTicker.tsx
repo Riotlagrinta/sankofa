@@ -40,14 +40,14 @@ export function AnnouncementTicker({ messages }: AnnouncementTickerProps) {
       <>
         <span
           aria-hidden="true"
-          className="mr-2.5 inline-block h-[7px] w-[7px] rounded-full bg-white/85 align-middle"
+          className="mr-2.5 inline-block h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--gold)] align-middle"
         />
         <span>{item.text}</span>
       </>
     );
 
     const className =
-      "inline-flex items-center whitespace-nowrap text-white no-underline hover:underline focus-visible:outline-white";
+      "inline-flex items-center whitespace-nowrap text-[#F2F6FF] no-underline hover:text-white hover:underline focus-visible:outline-[var(--gold)]";
 
     if (isInternal) {
       return (
@@ -103,7 +103,7 @@ export function AnnouncementTicker({ messages }: AnnouncementTickerProps) {
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
         aria-label={paused ? "Reprendre le défilement des annonces" : "Mettre en pause les annonces"}
-        className="mx-3 inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border-0 bg-white/20 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/30"
+        className="mx-3 inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#F2F6FF] transition-colors hover:bg-white/20"
       >
         {paused ? (
           <>

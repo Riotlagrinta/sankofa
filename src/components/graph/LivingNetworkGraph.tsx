@@ -12,6 +12,7 @@ const LomeMapView = dynamic(
 );
 import {
   buildDeterministicGraphData,
+  DOMAIN_LEGEND,
   GRAPH_HEIGHT,
   GRAPH_WIDTH,
   IFT_NODE_ID,
@@ -20,6 +21,10 @@ import {
   type GraphNodeData,
   type YearFilter,
 } from "./network-utils";
+import {
+  NetworkSvgDefsAndRings,
+  NODE_SHEEN_GRADIENT_ID,
+} from "./NetworkSvgLayers";
 
 type ViewMode = "network" | "map" | "list";
 
@@ -59,6 +64,7 @@ function DeterministicSsrNetwork({
       role="group"
       aria-label="Réseau des communautés partenaires de l'IFT"
     >
+      <NetworkSvgDefsAndRings />
       <g>
         {links.map((l) => {
           const a = posMap.get(l.sourceId);
@@ -98,12 +104,32 @@ function DeterministicSsrNetwork({
             aria-label={node.label}
             onClick={() => onSelect(node.id)}
           >
+            {isSelected ? (
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={node.radius + 5}
+                fill="none"
+                stroke="var(--gold)"
+                strokeWidth={1.5}
+                strokeOpacity={0.55}
+                pointerEvents="none"
+              />
+            ) : null}
             <circle
               className="sankofa-node-c"
               cx={node.x}
               cy={node.y}
               r={node.radius}
               fill={node.colorHex}
+            />
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={node.radius}
+              fill={`url(#${NODE_SHEEN_GRADIENT_ID})`}
+              opacity={node.isDimmed ? 0.42 : 1}
+              pointerEvents="none"
             />
             <text
               x={node.x}
@@ -405,6 +431,45 @@ export function LivingNetworkGraph({
               );
             })}
           </ul>
+        </div>
+      ) : null}
+
+      {viewMode === "network" ? (
+        <div
+          aria-label="Légende des domaines et statuts du réseau"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-[11px] text-[var(--mute)]"
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {DOMAIN_LEGEND.map((item) => (
+              <span
+                key={item.domain}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.colorHex }}
+                />
+                <span>{item.shortLabel}</span>
+              </span>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--accent)] bg-[var(--accent)]/35 ring-2 ring-[var(--accent)]/25"
+              />
+              <span>Événement à venir</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--mute)] opacity-40"
+              />
+              <span>En pause</span>
+            </span>
+          </div>
         </div>
       ) : null}
 

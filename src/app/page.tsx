@@ -25,6 +25,27 @@ function formatEventDate(iso: string): string {
   }
 }
 
+function formatCountdown(eventIso: string, nowMs: number): string | null {
+  const eventDate = new Date(eventIso);
+  const nowDate = new Date(nowMs);
+  if (Number.isNaN(eventDate.getTime())) return null;
+
+  const eventDayUtc = Date.UTC(
+    eventDate.getUTCFullYear(),
+    eventDate.getUTCMonth(),
+    eventDate.getUTCDate(),
+  );
+  const nowDayUtc = Date.UTC(
+    nowDate.getUTCFullYear(),
+    nowDate.getUTCMonth(),
+    nowDate.getUTCDate(),
+  );
+  const diffDays = Math.round((eventDayUtc - nowDayUtc) / 86_400_000);
+  if (diffDays <= 0) return "Aujourd'hui";
+  if (diffDays === 1) return "Demain";
+  return `Dans ${diffDays} jours`;
+}
+
 export default async function HomePage() {
   const actor = await getActorContext();
   const repo = getRepository();
@@ -41,13 +62,22 @@ export default async function HomePage() {
     .slice(0, 6);
 
   const featuredCommunities = communities.slice(0, 6);
-  const referenceNowIso = new Date().toISOString();
+  const referenceNowDate = new Date();
+  const referenceNowIso = referenceNowDate.toISOString();
+  const referenceNowMs = referenceNowDate.getTime();
 
   return (
     <div className="space-y-10 pb-8">
       {/* Hero éditorial + Moment signature « Carte vivante » */}
       <section className="grid items-center gap-8 pt-2 lg:grid-cols-[0.92fr_1.15fr]">
         <div className="space-y-5">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mute)]">
+            <span className="inline-flex items-center gap-1" aria-hidden="true">
+              <span className="h-2 w-2 rounded-full bg-[var(--gold)]" />
+              <span className="h-2 w-2 rounded-full bg-[var(--palme)]" />
+            </span>
+            <span>Institut français du Togo · Lomé</span>
+          </p>
           <h1 className="font-display text-[clamp(2rem,4.6vw,3.45rem)] font-extrabold tracking-tight text-[var(--txt)]">
             La mémoire vivante des communautés tech de Lomé
           </h1>
@@ -142,17 +172,41 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-            {upcomingEvents.map((ev) => {
+            {upcomingEvents.map((ev, index) => {
               const community = communities.find((c) => c.id === ev.communityId);
               const accentColor = community?.colorHex ?? "var(--accent)";
+              const isFeatured = index === 0;
+              const countdownLabel = isFeatured
+                ? formatCountdown(ev.eventDate, referenceNowMs)
+                : null;
 
               return (
                 <article
                   key={ev.id}
                   style={{ borderTopColor: accentColor, borderTopWidth: "5px" }}
-                  className="flex min-w-[270px] flex-[0_0_275px] snap-start flex-col justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4"
+                  className={`sankofa-card flex snap-start flex-col justify-between gap-3 rounded-2xl border p-4 ${
+                    isFeatured
+                      ? "min-w-[300px] flex-[0_0_310px] border-[var(--card-border-top)] bg-[var(--card-elevated)] sm:min-w-[360px] sm:flex-[0_0_380px] sm:p-5"
+                      : "min-w-[265px] flex-[0_0_275px] border-[var(--line)] bg-[var(--card)]"
+                  }`}
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
+                    {isFeatured ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[0.72rem] font-bold text-[#0B1F4B]">
+                          À la une
+                        </span>
+                        {countdownLabel ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--palme)]/45 bg-[var(--palme)]/15 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[var(--txt)]">
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[var(--palme)]"
+                            />
+                            {countdownLabel}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <time
                       dateTime={ev.eventDate}
                       className="block font-display text-xs font-bold"
@@ -160,12 +214,21 @@ export default async function HomePage() {
                     >
                       {formatEventDate(ev.eventDate)}
                     </time>
-                    <h3 className="font-display text-base font-bold text-[var(--txt)]">
+                    <h3
+                      className={`font-display font-bold text-[var(--txt)] ${
+                        isFeatured ? "text-lg leading-snug" : "text-base"
+                      }`}
+                    >
                       {ev.title}
                     </h3>
                     <p className="m-0 text-xs text-[var(--mute)]">
                       {community?.name ?? "IFT Lomé"} · {ev.locationName}
                     </p>
+                    {isFeatured && ev.description ? (
+                      <p className="m-0 line-clamp-2 text-xs leading-relaxed text-[var(--mute)]">
+                        {ev.description}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -229,7 +292,7 @@ export default async function HomePage() {
             return (
               <article
                 key={com.id}
-                className="flex flex-col justify-between gap-3 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4"
+                className="sankofa-card flex flex-col justify-between gap-3 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4"
               >
                 <div className="flex items-center gap-3">
                   <div
