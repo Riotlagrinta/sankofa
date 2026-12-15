@@ -41,7 +41,7 @@ INSERT INTO public.communities (
   (
     '11111111-1111-4111-8111-111111111104', 'togo-cyber-club', 'Togo Cyber Club', 'cyber', 'Cybersécurité',
     'Club de sensibilisation à la cybersécurité, à la protection des données personnelles (Loi 2019-014) et aux CTF étudiants.',
-    'Convention arrive à échéance dans 12 jours.',
+    'Anime des ateliers pratiques de sécurité applicative et des CTF étudiants à l''IFT.',
     '#C2455A', 'conventioned', 140, 'Kodjo Amegan', 'bureau@togocyber.tg', '+22893445566', 'email',
     ARRAY['cybersecurite','ctf','rgpd','sensibilisation'],
     '{"website":"https://togocyber.example.org"}'::jsonb,

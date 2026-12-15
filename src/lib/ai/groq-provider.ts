@@ -16,12 +16,12 @@ import { z } from "zod";
 const GroqAskRawSchema = z.object({
   answer: z.string().trim().min(1),
   grounded: z.boolean(),
-  suggestedCreateHref: z.string().trim().optional(),
+  suggestedCreateHref: z.string().trim().nullish(),
   claims: z
     .array(
       z.object({
         statement: z.string().trim().min(1),
-        sourceIds: z.array(z.string().trim().min(1)),
+        sourceIds: z.array(z.string().trim().min(1)).default([]),
       }),
     )
     .default([]),
@@ -37,7 +37,7 @@ const GroqAskRawSchema = z.object({
         }),
       ),
     })
-    .optional(),
+    .nullish(),
 });
 
 export class GroqAIProvider implements AIProvider {
@@ -117,8 +117,8 @@ export class GroqAIProvider implements AIProvider {
             "RÈGLES STRICTES : " +
             "1) Réponds uniquement en français à partir des données JSON fournies. " +
             "2) N'invente JAMAIS un chiffre ou une entité. Si la donnée n'existe pas, mets grounded=false et réponds : « Je n'ai pas cette information dans les archives. Vous pouvez créer la fiche manquante depuis l'espace admin. ». " +
-            "3) Chaque sourceIds doit utiliser exclusivement les champs `id` exacts présents dans le contexte. " +
-            "4) Si la question compare 2025 et 2026, remplis comparisonChart. " +
+            "3) Cite OBLIGATOIREMENT les champs `id` exacts présents dans le contexte à la fois dans `sourceIds` (au niveau racine) et dans `claims[].sourceIds`. Ne laisse jamais `sourceIds` vide si `grounded` vaut true. " +
+            "4) Si la question compare 2025 et 2026, remplis comparisonChart (sinon omets la clé ou mets null). " +
             "Retourne uniquement un JSON conforme : { answer, grounded, suggestedCreateHref?, claims: [{ statement, sourceIds }], sourceIds: [], comparisonChart? }.",
         },
         {
@@ -136,7 +136,13 @@ export class GroqAIProvider implements AIProvider {
     const parsedJson: unknown = JSON.parse(content);
     const parsed = GroqAskRawSchema.parse(parsedJson);
 
-    const sources = parsed.sourceIds
+    const combinedIds = Array.from(
+      new Set([
+        ...parsed.sourceIds,
+        ...parsed.claims.flatMap((claim) => claim.sourceIds),
+      ]),
+    );
+    const sources = combinedIds
       .map((id) => context.allowedSources.get(id))
       .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
@@ -239,9 +245,9 @@ export class GroqAIProvider implements AIProvider {
     if (!content) return this.fallback.extractConvention({ rawText });
     const parsed = z
       .object({
-        title: z.string().optional(),
-        startsAt: z.string().optional(),
-        expiresAt: z.string().optional(),
+        title: z.string().nullish().transform((v) => v ?? undefined),
+        startsAt: z.string().nullish().transform((v) => v ?? undefined),
+        expiresAt: z.string().nullish().transform((v) => v ?? undefined),
         parties: z.array(z.string()).default([]),
         commitments: z.array(z.string()).default([]),
         confidenceNote: z.string().default("Extrait par Groq — à valider."),

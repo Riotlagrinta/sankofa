@@ -16,12 +16,12 @@ import { z } from "zod";
 const ClaudeAskRawSchema = z.object({
   answer: z.string().trim().min(1),
   grounded: z.boolean(),
-  suggestedCreateHref: z.string().trim().optional(),
+  suggestedCreateHref: z.string().trim().nullish(),
   claims: z
     .array(
       z.object({
         statement: z.string().trim().min(1),
-        sourceIds: z.array(z.string().trim().min(1)),
+        sourceIds: z.array(z.string().trim().min(1)).default([]),
       }),
     )
     .default([]),
@@ -37,7 +37,7 @@ const ClaudeAskRawSchema = z.object({
         }),
       ),
     })
-    .optional(),
+    .nullish(),
 });
 
 function extractJsonBlock(text: string): unknown {
@@ -127,7 +127,13 @@ export class ClaudeAIProvider implements AIProvider {
 
     const text = this.extractText(msg.content);
     const parsed = ClaudeAskRawSchema.parse(extractJsonBlock(text));
-    const sources = parsed.sourceIds
+    const combinedIds = Array.from(
+      new Set([
+        ...parsed.sourceIds,
+        ...parsed.claims.flatMap((claim) => claim.sourceIds),
+      ]),
+    );
+    const sources = combinedIds
       .map((id) => context.allowedSources.get(id))
       .filter((s): s is NonNullable<typeof s> => Boolean(s));
 

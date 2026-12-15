@@ -10,12 +10,17 @@ export const ReportSourceTypeSchema = z.enum([
   "manual",
 ]);
 
+const OptionalMetricIntSchema = z.preprocess(
+  (value) => (value === null || value === "" || value === undefined ? undefined : value),
+  z.coerce.number().int().min(0).max(5000).optional(),
+);
+
 export const DetectedMetricsSchema = z
   .object({
-    registered: z.coerce.number().int().min(0).max(5000).optional(),
-    actualParticipants: z.coerce.number().int().min(0).max(5000).optional(),
-    youth1530: z.coerce.number().int().min(0).max(5000).optional(),
-    womenCount: z.coerce.number().int().min(0).max(5000).optional(),
+    registered: OptionalMetricIntSchema,
+    actualParticipants: OptionalMetricIntSchema,
+    youth1530: OptionalMetricIntSchema,
+    womenCount: OptionalMetricIntSchema,
   })
   .default({});
 

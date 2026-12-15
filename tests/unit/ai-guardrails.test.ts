@@ -125,4 +125,23 @@ describe("AI Guardrails, Anti-Prompt-Injection & Isolation des conventions", () 
     expect(adminResponse.sources.length).toBeGreaterThan(0);
     expect(adminResponse.sources.every((s) => s.entity === "convention")).toBe(true);
   });
+
+  it("ne convertit pas null ou chaine vide en 0 dans CaptureDraftSchema.detectedMetrics", async () => {
+    const { CaptureDraftSchema } = await import("@/lib/schemas/ai");
+    const parsed = CaptureDraftSchema.parse({
+      summary: "Atelier de code avec une cinquantaine de participants à la Médiathèque.",
+      detectedMetrics: {
+        registered: null,
+        actualParticipants: 52,
+        youth1530: "",
+        womenCount: 24,
+      },
+      confidenceNote: "Test JSON LLM",
+    });
+
+    expect(parsed.detectedMetrics.registered).toBeUndefined();
+    expect(parsed.detectedMetrics.youth1530).toBeUndefined();
+    expect(parsed.detectedMetrics.actualParticipants).toBe(52);
+    expect(parsed.detectedMetrics.womenCount).toBe(24);
+  });
 });
