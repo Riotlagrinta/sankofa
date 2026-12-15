@@ -47,6 +47,24 @@ const GroqAskRawSchema = z.object({
     .nullish(),
 });
 
+const DEFAULT_CHAT_ROTATION = [
+  "llama-3.3-70b-versatile",
+  "openai/gpt-oss-120b",
+  "llama-3.1-8b-instant",
+  "openai/gpt-oss-20b",
+  "meta-llama/llama-4-scout-17b-16e-instruct",
+] as const;
+
+const EXCLUDED_MODEL_RE = /(whisper|guard|tts|orpheus|safeguard|embed|distil)/i;
+
+function isModelUnavailableOrRateLimited(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const status = "status" in err ? Number((err as { status?: unknown }).status) : 0;
+  if (status === 404 || status === 429 || status === 400) return true;
+  const msg = err instanceof Error ? err.message : "";
+  return /model_not_found|does not exist|rate_limit|not available/i.test(msg);
+}
+
 export class GroqAIProvider implements AIProvider {
   public readonly name = "groq" as const;
   public readonly modelName: string;
@@ -62,6 +80,56 @@ export class GroqAIProvider implements AIProvider {
     this.modelName = modelName;
     this.whisperModel = whisperModel;
     this.client = new Groq({ apiKey });
+  }
+
+  private async createChatJsonWithRotation(
+    messages: Array<{ role: "system" | "user"; content: string }>,
+    temperature: number,
+  ): Promise<{ content: string; modelUsed: string }> {
+    const candidates = Array.from(new Set([this.modelName, ...DEFAULT_CHAT_ROTATION]));
+    let lastError: unknown;
+
+    const tryModel = async (model: string): Promise<string | null> => {
+      const completion = await this.client.chat.completions.create({
+        model,
+        temperature,
+        response_format: { type: "json_object" },
+        messages,
+      });
+      return completion.choices[0]?.message?.content ?? null;
+    };
+
+    for (const model of candidates) {
+      try {
+        const content = await tryModel(model);
+        if (content) return { content, modelUsed: model };
+      } catch (err) {
+        lastError = err;
+        if (!isModelUnavailableOrRateLimited(err)) {
+          throw err;
+        }
+      }
+    }
+
+    // Dernier recours : interroger les modèles actifs du projet Groq
+    const listed = await this.client.models.list().catch(() => null);
+    const dynamicModels = (listed?.data ?? [])
+      .map((m) => m.id)
+      .filter((id) => Boolean(id) && !EXCLUDED_MODEL_RE.test(id) && !candidates.includes(id))
+      .slice(0, 3);
+
+    for (const model of dynamicModels) {
+      try {
+        const content = await tryModel(model);
+        if (content) return { content, modelUsed: model };
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Aucun modèle Groq disponible pour cette clé.");
   }
 
   public async ask({ question, context }: AIAskInput): Promise<AIAnswerWithoutLog> {
@@ -112,11 +180,8 @@ export class GroqAIProvider implements AIProvider {
         : {}),
     };
 
-    const completion = await this.client.chat.completions.create({
-      model: this.modelName,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
+    const { content } = await this.createChatJsonWithRotation(
+      [
         {
           role: "system",
           content:
@@ -133,9 +198,9 @@ export class GroqAIProvider implements AIProvider {
           content: `Question : ${question}\n\nArchives autorisées :\n${JSON.stringify(contextPayload)}`,
         },
       ],
-    });
+      0.1,
+    );
 
-    const content = completion.choices[0]?.message?.content;
     if (!content) {
       return this.fallback.ask({ question, context });
     }
@@ -173,11 +238,8 @@ export class GroqAIProvider implements AIProvider {
     communityName,
     sanitizedNotes,
   }: AICaptureInput): Promise<AICaptureDraft> {
-    const completion = await this.client.chat.completions.create({
-      model: this.modelName,
-      temperature: 0.15,
-      response_format: { type: "json_object" },
-      messages: [
+    const { content } = await this.createChatJsonWithRotation(
+      [
         {
           role: "system",
           content:
@@ -190,9 +252,9 @@ export class GroqAIProvider implements AIProvider {
           content: `Événement : ${event.title} (${communityName}, ${event.locationName})\nNotes terrain :\n${sanitizedNotes}`,
         },
       ],
-    });
+      0.15,
+    );
 
-    const content = completion.choices[0]?.message?.content;
     if (!content) {
       throw new Error("Réponse vide de Groq lors de la capture.");
     }
@@ -205,11 +267,8 @@ export class GroqAIProvider implements AIProvider {
     periodLabel,
     impact,
   }: AIImpactSummaryInput): Promise<{ summary: string; model: string }> {
-    const completion = await this.client.chat.completions.create({
-      model: this.modelName,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
+    const { content, modelUsed } = await this.createChatJsonWithRotation(
+      [
         {
           role: "system",
           content:
@@ -220,22 +279,18 @@ export class GroqAIProvider implements AIProvider {
           content: `Période : ${periodLabel}\nKPI : ${JSON.stringify(impact.kpi)}\nTemps forts : ${JSON.stringify(impact.highlights)}`,
         },
       ],
-    });
-
-    const content = completion.choices[0]?.message?.content;
+      0.2,
+    );
     if (!content) return this.fallback.impactSummary({ periodLabel, impact });
     const parsed = z.object({ summary: z.string().min(10) }).parse(JSON.parse(content));
-    return { summary: parsed.summary, model: this.modelName };
+    return { summary: parsed.summary, model: modelUsed };
   }
 
   public async extractConvention({
     rawText,
   }: AIConventionExtractInput): Promise<AIConventionExtractResult> {
-    const completion = await this.client.chat.completions.create({
-      model: this.modelName,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
+    const { content } = await this.createChatJsonWithRotation(
+      [
         {
           role: "system",
           content:
@@ -246,9 +301,8 @@ export class GroqAIProvider implements AIProvider {
           content: rawText.slice(0, 12000),
         },
       ],
-    });
-
-    const content = completion.choices[0]?.message?.content;
+      0.1,
+    );
     if (!content) return this.fallback.extractConvention({ rawText });
     const parsed = z
       .object({
@@ -269,17 +323,33 @@ export class GroqAIProvider implements AIProvider {
       type: file.type || "audio/webm",
     });
 
-    const result = await this.client.audio.transcriptions.create({
-      model: this.whisperModel,
-      file: uploadable,
-      language: "fr",
-      response_format: "json",
-    });
+    const whisperModels = Array.from(new Set([this.whisperModel, "whisper-large-v3"]));
+    let lastError: unknown;
 
-    return {
-      text: result.text.trim(),
-      model: this.whisperModel,
-    };
+    for (const model of whisperModels) {
+      try {
+        const result = await this.client.audio.transcriptions.create({
+          model,
+          file: uploadable,
+          language: "fr",
+          response_format: "json",
+        });
+
+        return {
+          text: result.text.trim(),
+          model,
+        };
+      } catch (err) {
+        lastError = err;
+        if (!isModelUnavailableOrRateLimited(err)) {
+          throw err;
+        }
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Aucun modèle Whisper Groq disponible.");
   }
 
   public async extractNotesFromImage(
