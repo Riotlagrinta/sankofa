@@ -23,6 +23,13 @@ const ENTITY_TO_DB: Record<SyncEntity, NotionDatabaseKey> = {
   convention: "conventions",
 };
 
+const NOTION_UUID_RE =
+  /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+
+function isValidNotionPageId(value: string | null | undefined): value is string {
+  return Boolean(value && NOTION_UUID_RE.test(value.trim()));
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -77,11 +84,15 @@ export class LiveNotionAdapter implements NotionSyncAdapter {
     payload: NotionPushPayload,
     existingIdempotencyKeys: ReadonlySet<string>,
   ): Promise<NotionPushResult> {
+    const validNotionPageId = isValidNotionPageId(payload.notionPageId)
+      ? payload.notionPageId
+      : null;
+
     // Idempotence : si ce payload exact a déjà été poussé avec succès, aucun doublon créé
-    if (payload.notionPageId && existingIdempotencyKeys.has(payload.idempotencyKey)) {
+    if (validNotionPageId && existingIdempotencyKeys.has(payload.idempotencyKey)) {
       return {
         status: "synced",
-        notionPageId: payload.notionPageId,
+        notionPageId: validNotionPageId,
         notionLastEditedAt: payload.localUpdatedAt,
       };
     }
@@ -90,9 +101,9 @@ export class LiveNotionAdapter implements NotionSyncAdapter {
     const databaseId = this.databases[dbKey];
 
     try {
-      if (payload.notionPageId) {
+      if (validNotionPageId) {
         const existingPage = await this.enqueueRateLimited(() =>
-          this.client.pages.retrieve({ page_id: payload.notionPageId ?? "" }),
+          this.client.pages.retrieve({ page_id: validNotionPageId }),
         );
 
         const notionLastEdited =
@@ -105,7 +116,7 @@ export class LiveNotionAdapter implements NotionSyncAdapter {
         ) {
           return {
             status: "conflict",
-            notionPageId: payload.notionPageId,
+            notionPageId: validNotionPageId,
             notionLastEditedAt: notionLastEdited,
             conflictPayload: {
               portal: {
@@ -123,7 +134,7 @@ export class LiveNotionAdapter implements NotionSyncAdapter {
 
         const updated = await this.enqueueRateLimited(() =>
           this.client.pages.update({
-            page_id: payload.notionPageId ?? "",
+            page_id: validNotionPageId,
             properties: {
               Name: {
                 title: [{ text: { content: payload.title.slice(0, 200) } }],
