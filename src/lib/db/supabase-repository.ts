@@ -2157,6 +2157,7 @@ export class SupabaseSankofaRepository implements SankofaRepository {
         domain: c.domain,
         domain_label: c.domainLabel,
         description: c.description,
+        summary_ai: c.summaryAi,
         color_hex: c.colorHex,
         status: c.status,
         member_count: c.memberCount,

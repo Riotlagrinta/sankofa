@@ -9,8 +9,11 @@ export function SiteFooter() {
           <p className="font-medium text-[var(--txt)]">
             Sankofa · Portail des communautés de l&apos;Institut français du Togo (Lomé)
           </p>
-          <p className="text-xs text-[var(--mute)]">
-            Le repère « IFT » est un identifiant d&apos;interface. Code publié sous licence MIT.
+          <p className="max-w-[75ch] text-xs leading-relaxed text-[var(--mute)]">
+            Communautés et événements phares issus de sources publiques (IFT Lomé, GDG Lomé,
+            Python Togo, TIS, TDev, TIDD, WoeLab) · Fiche « Programme Test IFT (Démo) »,
+            conventions et indicateurs démographiques simulés pour la démonstration · Licence
+            MIT.
           </p>
         </div>
 

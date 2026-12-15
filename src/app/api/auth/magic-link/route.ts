@@ -56,7 +56,7 @@ export async function POST(request: Request) {
           (c) => c.contactEmail?.trim().toLowerCase() === emailNormalized,
         );
 
-    const targetCommunity = matched ?? (capabilities.demoModeEnabled ? communities.find((c) => c.slug === "lome-dev-girls") ?? communities[0] : undefined);
+    const targetCommunity = matched ?? (capabilities.demoModeEnabled ? communities.find((c) => c.slug === "togolaises-in-science") ?? communities[0] : undefined);
 
     if (!targetCommunity) {
       throw new AppError(

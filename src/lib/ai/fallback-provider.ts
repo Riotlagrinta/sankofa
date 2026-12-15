@@ -196,7 +196,7 @@ export class FallbackAIProvider implements AIProvider {
     // 4. Communautés silencieuses / inactives / score
     if (/silenc|inactiv|pause|baisse|faible|sante|santé|relanc/.test(q)) {
       const inactive = context.communities.filter(
-        (c) => c.healthScore < 45 || c.status === "paused" || c.healthTrend === "down",
+        (c) => c.healthScore < 40 || c.status === "paused" || c.healthTrend === "down",
       );
       if (inactive.length > 0) {
         inactive.forEach((c) => addSource(c.id));

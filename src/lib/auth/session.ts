@@ -114,8 +114,8 @@ export function createDemoActorForRole(
       return {
         userId: "demo-member-001",
         role: "member",
-        fullName: "Afiwa Tchakondo (Lomé Dev Girls)",
-        email: "afiwa@lomedevgirls.tg",
+        fullName: "Coordination Togolaises In Science",
+        email: "contact@togolaisesinscience.org",
         communityId: communityId ?? SEED_IDS.communities.devGirls,
         isDemo: true,
       };

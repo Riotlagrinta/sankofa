@@ -172,13 +172,19 @@ describe("Sécurité RBAC & Isolation des données sensibles (Route Handlers ré
       const aiData = (await aiRes.json()) as AIAnswerResponse;
       expect(aiData.grounded).toBe(false);
       expect(aiData.sources).toEqual([]);
-      expect(aiData.answer).not.toMatch(/Togo Cyber Club/i);
+      expect(aiData.answer).not.toMatch(/Programme Test IFT|TIDD|Python Togo|GDG Lomé/i);
 
       const comRes = await getCommunities(
         buildRequestWithRole("http://localhost:3000/api/communities", role),
       );
       expect(comRes.status).toBe(200);
       const comData = (await comRes.json()) as { communities: Community[] };
+      expect(comData.communities.length).toBe(9);
+      const demoSandbox = comData.communities.find(
+        (c) => c.slug === "programme-test-ift-demo",
+      );
+      expect(demoSandbox).toBeDefined();
+      expect(demoSandbox?.summaryAi).toBeNull();
       for (const com of comData.communities) {
         expect(com.contactEmail).toBeNull();
         expect(com.contactPhone).toBeNull();

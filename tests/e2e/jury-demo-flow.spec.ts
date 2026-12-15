@@ -26,7 +26,7 @@ test.describe("Parcours Jury Sankofa IFT Lomé", () => {
 
     const networkSvg = page.locator("svg.sankofa-net");
     await expect(networkSvg).toBeVisible();
-    await expect(networkSvg.locator(".sankofa-node")).toHaveCount(9); // IFT + 8 communautés
+    await expect(networkSvg.locator(".sankofa-node")).toHaveCount(10); // IFT + 9 communautés
 
     // Bascule thème (Clair -> Sombre -> Noir)
     const themeGroup = page.getByRole("group", { name: "Choisir le thème" }).first();

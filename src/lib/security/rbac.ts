@@ -152,9 +152,14 @@ export function sanitizeCommunityForActor(
   const rawAction = community.healthBreakdown.suggestedAction;
   const safeSuggestedAction =
     rawAction && /convention/i.test(rawAction) ? null : rawAction;
+  const safeSummaryAi =
+    community.summaryAi && /convention/i.test(community.summaryAi)
+      ? null
+      : community.summaryAi;
 
   return {
     ...community,
+    summaryAi: safeSummaryAi,
     contactName: null,
     contactEmail: null,
     contactPhone: null,
