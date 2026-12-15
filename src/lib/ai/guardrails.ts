@@ -163,11 +163,16 @@ export async function orchestrateAIAsk(
     try {
       rawResult = await primary.ask({ question, context });
       if (rawResult.grounded && rawResult.sources.length === 0) {
+        console.warn("[ai:ask] repli fallback : aucune source valide citée par", primary.name);
         // Repli vers le moteur déterministe si le LLM n'a pas cité d'ID valide
         rawResult = await fallback.ask({ question, context });
         modelUsed = fallback.modelName;
       }
-    } catch {
+    } catch (err) {
+      console.warn(
+        "[ai:ask] repli fallback :",
+        err instanceof Error ? err.message : "erreur inconnue",
+      );
       rawResult = await fallback.ask({ question, context });
       modelUsed = fallback.modelName;
     }

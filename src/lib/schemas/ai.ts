@@ -51,15 +51,28 @@ export const AICaptureRequestSchema = z.object({
   sourceType: z.enum(["text", "voice", "photo"]).default("text"),
 });
 
+const NullishStringArray = z
+  .array(z.string().trim().min(1))
+  .nullish()
+  .transform((v) => v ?? []);
+
 export const CaptureDraftSchema = z.object({
   summary: z.string().trim().min(10),
-  highlights: z.array(z.string().trim().min(1)).default([]),
-  difficulties: z.array(z.string().trim().min(1)).default([]),
-  recommendations: z.array(z.string().trim().min(1)).default([]),
-  lessonsLearned: z.string().trim().default(""),
-  nextActions: z.array(z.string().trim().min(1)).default([]),
+  highlights: NullishStringArray,
+  difficulties: NullishStringArray,
+  recommendations: NullishStringArray,
+  lessonsLearned: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((v) => v ?? ""),
+  nextActions: NullishStringArray,
   detectedMetrics: DetectedMetricsSchema,
-  confidenceNote: z.string().trim().min(1),
+  confidenceNote: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((v) => (v && v.length > 0 ? v : "Généré par l'IA — à valider.")),
 });
 
 export const AIImpactSummaryRequestSchema = z.object({

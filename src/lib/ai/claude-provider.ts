@@ -21,19 +21,26 @@ const ClaudeAskRawSchema = z.object({
     .array(
       z.object({
         statement: z.string().trim().min(1),
-        sourceIds: z.array(z.string().trim().min(1)).default([]),
+        sourceIds: z
+          .array(z.string().trim().min(1))
+          .nullish()
+          .transform((v) => v ?? []),
       }),
     )
-    .default([]),
-  sourceIds: z.array(z.string().trim().min(1)).default([]),
+    .nullish()
+    .transform((v) => v ?? []),
+  sourceIds: z
+    .array(z.string().trim().min(1))
+    .nullish()
+    .transform((v) => v ?? []),
   comparisonChart: z
     .object({
       title: z.string().trim().min(1),
       series: z.array(
         z.object({
           label: z.string().trim().min(1),
-          value2025: z.number(),
-          value2026: z.number(),
+          value2025: z.coerce.number(),
+          value2026: z.coerce.number(),
         }),
       ),
     })
