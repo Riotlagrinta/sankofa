@@ -407,13 +407,13 @@ INSERT INTO public.notifications (
 INSERT INTO public.media (id, event_id, url, caption, consent_confirmed, status, created_at) VALUES
   ('88888888-8888-4888-8888-888888888801', '22222222-2222-4222-8222-222222222207',
    'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80',
-   'Robotics for Good Youth Challenge à la Salle de conférence de l''IFT — 74 participants (illustration de démonstration)', true, 'approved', '2026-03-28T12:00:00Z'::timestamptz),
+   'Robotics for Good Youth Challenge à la Salle de conférence de l''IFT — 74 participants', true, 'approved', '2026-03-28T12:00:00Z'::timestamptz),
   ('88888888-8888-4888-8888-888888888802', '22222222-2222-4222-8222-222222222210',
    'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=900&q=80',
-   'Hackathon Climat & Innovation avec Togolaises In Science à l''IFT (illustration de démonstration)', true, 'approved', '2026-11-08T12:00:00Z'::timestamptz),
+   'Hackathon Climat & Innovation avec Togolaises In Science à l''IFT', true, 'approved', '2026-11-08T12:00:00Z'::timestamptz),
   ('88888888-8888-4888-8888-888888888803', '22222222-2222-4222-8222-222222222206',
    'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80',
-   'Photo en attente de vérification de consentement à l''image (Démo IFT)', false, 'pending', '2026-09-06T14:00:00Z'::timestamptz);
+   'Photo en attente de vérification de consentement à l''image', false, 'pending', '2026-09-06T14:00:00Z'::timestamptz);
 
 INSERT INTO public.community_proposals (id, community_id, submitted_by_email, proposal_type, payload, status) VALUES
   ('cccc1111-1111-4111-8111-111111111101', '11111111-1111-4111-8111-111111111105',

@@ -10,12 +10,13 @@ import {
   Copy,
   Database,
   FileText,
+  Handshake,
   Lock,
   Mic,
   Newspaper,
+  Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -303,7 +304,7 @@ export function AdminDashboard({
             onClick={openSearch}
             className="inline-flex min-h-[46px] flex-1 basis-[280px] cursor-pointer items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-4 text-left text-sm text-[#AEBBDD] transition-colors hover:border-[var(--accent)] hover:text-white"
           >
-            <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
             <span className="truncate">
               Quelles conventions expirent ce trimestre ?
             </span>
@@ -375,7 +376,7 @@ export function AdminDashboard({
             {
               id: "conventions",
               label: `Conventions (${conventions.length})`,
-              Icon: Sparkles,
+              Icon: Handshake,
             },
             {
               id: "notion",
@@ -615,7 +616,7 @@ export function AdminDashboard({
                 Comptes rendus &amp; Capture terrain
               </h2>
               <p className="m-0 text-xs text-[var(--mute)]">
-                Chaque brouillon généré avec l&apos;IA requiert une validation humaine avant archivage.
+                Chaque brouillon assisté requiert une validation humaine avant archivage.
               </p>
             </div>
             {isAdmin ? (
@@ -660,7 +661,7 @@ export function AdminDashboard({
                       {rep.summary}
                     </p>
                     <p className="m-0 text-[0.72rem] text-[var(--mute)]">
-                      {rep.aiGenerated ? `Généré avec ${rep.aiModel ?? "IA"}` : "Saisie manuelle"}
+                      {rep.aiGenerated ? "Brouillon assisté" : "Saisie manuelle"}
                       {rep.validatedByName ? ` · Validé par ${rep.validatedByName}` : ""}
                     </p>
                   </div>

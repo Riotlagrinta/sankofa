@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  CalendarPlus,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -10,7 +11,6 @@ import {
   Compass,
   Monitor,
   RotateCcw,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -302,7 +302,7 @@ export function DemoControlBar() {
                 onClick={() => void handleSimulateEvent()}
                 className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--palme)]/50 bg-[var(--palme)]/20 px-2.5 font-semibold text-[#66E3B0] hover:bg-[var(--palme)]/30 disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {busyAction === "simulate" ? "Simulation..." : "Simuler un événement"}
                 </span>

@@ -163,7 +163,7 @@ export const DEMO_TOUR_STEPS: TourStepMeta[] = [
   },
   {
     id: "admin",
-    title: "5 · Cockpit Admin & Mémoire IA",
+    title: "5 · Cockpit Admin & Archives",
     description:
       "Relancez les conventions à échéance, vérifiez les comptes rendus et interrogez les archives (Ctrl K).",
     voiceScript:

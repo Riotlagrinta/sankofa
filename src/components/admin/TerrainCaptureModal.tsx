@@ -11,7 +11,6 @@ import {
   MicOff,
   Save,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useToast } from "@/components/providers/AppProviders";
@@ -418,7 +417,7 @@ export function TerrainCaptureModal({
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 font-display text-xs font-bold text-[#7BA4FF]">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <FileText className="h-4 w-4" aria-hidden="true" />
               <span>Capture terrain · 2 minutes</span>
             </div>
             <h2 className="m-0 mt-1 font-display text-xl font-extrabold text-white">
@@ -493,7 +492,7 @@ export function TerrainCaptureModal({
           <div className="mb-3 space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="m-0 text-xs text-[#AEBBDD]">
-                Enregistrez un mémo audio (Groq Whisper) pour remplir les notes ci-dessous.
+                Enregistrez un mémo vocal terrain pour pré-remplir les notes ci-dessous.
               </p>
               {recording ? (
                 <button
@@ -557,7 +556,7 @@ export function TerrainCaptureModal({
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-[#AEBBDD]">
-              L&apos;IA extrait le brouillon structuré et repère les chiffres clés.
+              Extraction automatique du brouillon structuré et des chiffres clés.
             </span>
             <button
               type="button"
@@ -565,8 +564,8 @@ export function TerrainCaptureModal({
               onClick={() => void handleStructureWithAi()}
               className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-dark)] disabled:opacity-50"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>{structuring ? "Structuration..." : "Structurer avec l'IA"}</span>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>{structuring ? "Structuration..." : "Pré-remplir la fiche"}</span>
             </button>
           </div>
         </div>
@@ -584,7 +583,7 @@ export function TerrainCaptureModal({
             <div className="flex items-start gap-2 rounded-xl border border-[var(--palme)]/40 bg-[var(--palme)]/15 p-3 text-xs text-[#6EE7B7]">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                <strong>Généré avec {aiModel ?? "IA"} :</strong> {confidenceNote}
+                <strong>Synthèse préparée :</strong> {confidenceNote}
               </span>
             </div>
           ) : null}
@@ -719,7 +718,7 @@ export function TerrainCaptureModal({
           {isAdmin ? (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <span className="text-xs text-[#AEBBDD]">
-                Mention archivée : « généré avec l&apos;IA, validé par {actorName} »
+                Mention archivée : « assisté par Sankofa, validé par {actorName} »
               </span>
               <div className="flex flex-wrap gap-2">
                 <button

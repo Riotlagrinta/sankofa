@@ -13,7 +13,6 @@ import {
   MessageCircle,
   RefreshCw,
   Share2,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useToast } from "@/components/providers/AppProviders";
@@ -305,7 +304,7 @@ export function AnnouncementGeneratorModal({
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 font-display text-sm font-bold text-[#7BA4FF]">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <Share2 className="h-4 w-4" aria-hidden="true" />
               <span>Générateur d&apos;annonces multicanal</span>
             </div>
             <h2 className="m-0 mt-1 font-display text-lg font-extrabold text-white">

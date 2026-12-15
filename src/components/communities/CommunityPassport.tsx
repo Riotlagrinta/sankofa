@@ -12,7 +12,6 @@ import {
   Info,
   Printer,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { SparklineBars } from "@/components/charts/SvgCharts";
 import { fr } from "@/lib/i18n/fr";
@@ -69,7 +68,7 @@ function renderTimelineIcon(
     case "event":
       return <Calendar className="h-4 w-4" aria-hidden="true" />;
     case "report":
-      return <Sparkles className="h-4 w-4" aria-hidden="true" />;
+      return <FileText className="h-4 w-4" aria-hidden="true" />;
     case "inactivity_gap":
       return <AlertTriangle className="h-4 w-4" aria-hidden="true" />;
   }
@@ -208,11 +207,11 @@ export function CommunityPassport({
           {community.description}
         </p>
 
-        {/* Synthèse 3 phrases */}
+        {/* Synthèse en bref */}
         <div className="mt-4 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[var(--accent)]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Synthèse mémorielle (3 phrases)</span>
+            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>En bref</span>
           </div>
           <p className="m-0 text-sm leading-relaxed text-[var(--txt)]">
             {summaryThreeSentences}

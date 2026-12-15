@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -31,9 +30,9 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 const PROVIDER_LABELS: Record<AIAnswerResponse["reliability"]["provider"], string> = {
-  groq: "Groq Llama",
-  claude: "Claude",
-  fallback: "Moteur local ancré",
+  groq: "Index documentaire IFT",
+  claude: "Index documentaire IFT",
+  fallback: "Index local vérifié",
 };
 
 function buildMarkdownExport(question: string, result: AIAnswerResponse): string {
@@ -212,8 +211,8 @@ export function MemorySearchDialogSlot() {
       >
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-display text-sm font-bold text-[#F2F6FF]">
-            <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-            <span>Mémoire des communautés · Recherche IA ancrée</span>
+            <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <span>Mémoire des communautés · Recherche documentaire</span>
           </div>
           <button
             type="button"
