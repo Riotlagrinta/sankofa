@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Émargement hors-ligne — Sankofa IFT Lomé</title>
+  <style>
+    :root {
+      --bg: #0B1F4B;
+      --card: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.16);
+      --txt: #F2F6FF;
+      --mute: #AEBBDD;
+      --accent: #2F6BFF;
+      --palme: #1E9E6A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .box {
+      width: min(460px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; }
+    p { margin: 0 0 16px; color: var(--mute); font-size: 0.95rem; line-height: 1.5; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin: 12px 0 6px; }
+    select, input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--txt);
+      font: inherit;
+    }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ok {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(30, 158, 106, 0.2);
+      border: 1px solid var(--palme);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .retry {
+      margin-top: 12px;
+      display: inline-block;
+      color: #AEBBDD;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <span class="badge">Mode hors-ligne · QR Check-in</span>
+    <h1>Émargement sans réseau</h1>
+    <p>Votre connexion est momentanément absente. Enregistrez votre présence localement : elle sera synchronisée dès le retour du réseau.</p>
+    <form id="offlineForm">
+      <label for="eventId">Identifiant ou nom d'événement</label>
+      <input id="eventId" type="text" placeholder="Ex : atelier-ia-lome" required />
+
+      <label for="ageGroup">Tranche d'âge</label>
+      <select id="ageGroup" required>
+        <option value="15_24">15 – 24 ans</option>
+        <option value="25_30">25 – 30 ans</option>
+        <option value="under_15">Moins de 15 ans</option>
+        <option value="over_30">Plus de 30 ans</option>
+      </select>
+
+      <label for="gender">Genre</label>
+      <select id="gender" required>
+        <option value="female">Femme</option>
+        <option value="male">Homme</option>
+        <option value="non_binary">Non-binaire</option>
+        <option value="prefer_not_to_say">Préfère ne pas dire</option>
+      </select>
+
+      <button type="submit">Enregistrer localement</button>
+    </form>
+    <div id="ok" class="ok" role="status"></div>
+    <a class="retry" href="/">Réessayer de charger le portail Sankofa</a>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var evParam = params.get("event");
+      if (evParam) document.getElementById("eventId").value = evParam;
+
+      var form = document.getElementById("offlineForm");
+      var ok = document.getElementById("ok");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var item = {
+          clientCheckinId: "offline-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          eventId: document.getElementById("eventId").value.trim(),
+          ageGroup: document.getElementById("ageGroup").value,
+          gender: document.getElementById("gender").value,
+          checkedAt: new Date().toISOString()
+        };
+        try {
+          var key = "sankofa_offline_checkins";
+          var current = JSON.parse(localStorage.getItem(key) || "[]");
+          current.push(item);
+          localStorage.setItem(key, JSON.stringify(current));
+          ok.style.display = "block";
+          ok.textContent = "Présence mémorisée hors-ligne (" + current.length + " en attente de synchronisation).";
+        } catch (err) {
+          ok.style.display = "block";
+          ok.textContent = "Impossible d'écrire dans le stockage local de cet appareil.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

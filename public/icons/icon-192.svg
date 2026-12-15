@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="40" fill="#0B1F4B"/>
+  <rect x="20" y="20" width="152" height="152" rx="30" fill="#16327A" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <line x1="96" y1="96" x2="52" y2="60" stroke="#4C8DFF" stroke-width="4" stroke-linecap="round"/>
+  <line x1="96" y1="96" x2="142" y2="64" stroke="#1E9E6A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="96" y1="96" x2="132" y2="138" stroke="#F2B705" stroke-width="4" stroke-linecap="round"/>
+  <line x1="96" y1="96" x2="58" y2="134" stroke="#9B6BFF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="52" cy="60" r="10" fill="#4C8DFF"/>
+  <circle cx="142" cy="64" r="10" fill="#1E9E6A"/>
+  <circle cx="132" cy="138" r="9" fill="#F2B705"/>
+  <circle cx="58" cy="134" r="9" fill="#9B6BFF"/>
+  <rect x="66" y="68" width="60" height="56" rx="14" fill="#2F6BFF"/>
+  <text x="96" y="103" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="800" font-size="24">IFT</text>
+</svg>
