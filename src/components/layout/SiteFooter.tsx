@@ -10,9 +10,8 @@ export function SiteFooter() {
             Sankofa · Portail des communautés de l&apos;Institut français du Togo (Lomé)
           </p>
           <p className="max-w-[75ch] text-xs leading-relaxed text-[var(--mute)]">
-            Portail communautaire de l&apos;Institut français du Togo (Lomé) · Archives
-            publiques des communautés et événements partenaires (IFT, GDG Lomé, Python Togo,
-            TIS, TDev, TIDD, WoeLab) et jeu d&apos;évaluation IFT.
+            Archives publiques des communautés et événements partenaires (IFT, GDG Lomé, Python
+            Togo, TIS, TDev, TIDD, WoeLab) et jeu d&apos;évaluation IFT.
           </p>
         </div>
 
