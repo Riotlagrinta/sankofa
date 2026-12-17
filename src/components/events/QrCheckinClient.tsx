@@ -86,6 +86,7 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
 
   const [ageGroup, setAgeGroup] = useState<AgeGroup | null>(null);
   const [gender, setGender] = useState<Gender | null>(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const isOnline = useSyncExternalStore(
     subscribeOnline,
     () => navigator.onLine,
@@ -175,6 +176,7 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
     setSessionCount((c) => c + 1);
     setAgeGroup(null);
     setGender(null);
+    setConsentAccepted(false);
     setLastFeedback({
       kind: "offline",
       message:
@@ -185,7 +187,7 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ageGroup || !gender || submitting) return;
+    if (!ageGroup || !gender || !consentAccepted || submitting) return;
 
     const record: QueuedCheckinRecord = {
       eventId: event.id,
@@ -240,6 +242,7 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
       setSessionCount((c) => c + 1);
       setAgeGroup(null);
       setGender(null);
+      setConsentAccepted(false);
       setLastFeedback({
         kind: "success",
         message: `Présence enregistrée (${data?.totalCheckins ?? sessionCount + 1} au total). Merci !`,
@@ -381,6 +384,33 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
           </div>
         </fieldset>
 
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-2.5 font-display text-sm font-bold text-[var(--txt)]">
+            3 · Consentement statistique anonyme
+          </legend>
+          <div className="flex min-h-[48px] items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)]/50 p-3.5 text-xs leading-relaxed text-[var(--txt)] transition-colors hover:border-[var(--accent)]">
+            <input
+              id="checkin-consent"
+              type="checkbox"
+              required
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[var(--palme)]"
+            />
+            <label htmlFor="checkin-consent" className="cursor-pointer">
+              J&apos;accepte l&apos;enregistrement anonyme de ma tranche d&apos;âge et de
+              mon genre à des fins de bilan statistique (aucune donnée nominative
+              conservée).{" "}
+              <Link
+                href="/confidentialite"
+                className="font-semibold text-[var(--accent)] underline hover:opacity-80"
+              >
+                En savoir plus
+              </Link>
+            </label>
+          </div>
+        </fieldset>
+
         {lastFeedback ? (
           <div
             aria-live="polite"
@@ -403,7 +433,7 @@ export function QrCheckinClient({ event, community }: QrCheckinClientProps) {
 
         <button
           type="submit"
-          disabled={!ageGroup || !gender || submitting}
+          disabled={!ageGroup || !gender || !consentAccepted || submitting}
           className="inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center rounded-xl bg-[var(--palme)] px-5 font-display text-base font-bold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45"
         >
           {submitting ? "Enregistrement..." : "Valider ma présence"}

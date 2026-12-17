@@ -899,6 +899,13 @@ export class SupabaseSankofaRepository implements SankofaRepository {
     if (error) throw new AppError("INTERNAL_ERROR", error.message);
     if (!data) throw new AppError("NOT_FOUND", "Proposition introuvable.");
 
+    await this.appendAuditLog(actor, {
+      action: "proposal.reviewed",
+      entity: "proposal",
+      entityId: proposalId,
+      metadata: { decision, communityId: data.community_id },
+    });
+
     return {
       id: data.id,
       communityId: data.community_id,
@@ -1436,6 +1443,12 @@ export class SupabaseSankofaRepository implements SankofaRepository {
     await this.recalculateCommunityHealthDb(client, input.communityId);
     const created = await this.getConventionById(actor, data.id);
     if (!created) throw new AppError("INTERNAL_ERROR", "Convention créée introuvable.");
+    await this.appendAuditLog(actor, {
+      action: "convention.created",
+      entity: "convention",
+      entityId: created.id,
+      metadata: { title: created.title, communityId: created.communityId },
+    });
     return created;
   }
 
@@ -1468,6 +1481,17 @@ export class SupabaseSankofaRepository implements SankofaRepository {
     await this.recalculateCommunityHealthDb(client, data.community_id);
     const updated = await this.getConventionById(actor, id);
     if (!updated) throw new AppError("NOT_FOUND", "Convention introuvable.");
+    const fields = Object.keys(input);
+    const action =
+      input.reminderSentAt !== undefined && fields.length === 1
+        ? "convention.reminded"
+        : "convention.updated";
+    await this.appendAuditLog(actor, {
+      action,
+      entity: "convention",
+      entityId: updated.id,
+      metadata: { fields },
+    });
     return updated;
   }
 
@@ -1968,6 +1992,13 @@ export class SupabaseSankofaRepository implements SankofaRepository {
       status: "success",
       errorMessage: null,
       conflictPayload: { resolution },
+    });
+
+    await this.appendAuditLog(actor, {
+      action: "notion.conflict_resolved",
+      entity: "event",
+      entityId: eventId,
+      metadata: { resolution },
     });
 
     return { event: mapEvent(evRow), syncLog };

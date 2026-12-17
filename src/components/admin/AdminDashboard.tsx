@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BookOpen,
   CalendarPlus,
   Check,
   CheckCircle2,
@@ -83,24 +85,86 @@ export function AdminRestrictedView({ currentRoleLabel }: AdminRestrictedViewPro
       </p>
 
       {demoModeEnabled ? (
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <button
-            type="button"
-            disabled={switching}
-            onClick={() => void switchRole("admin")}
-            className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-dark)] disabled:opacity-60"
-          >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Basculer en Administrateur IFT</span>
-          </button>
-          <button
-            type="button"
-            disabled={switching}
-            onClick={() => void switchRole("direction")}
-            className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/50 px-5 text-sm font-semibold text-[var(--txt)] hover:border-[var(--accent)] disabled:opacity-60"
-          >
-            <span>Basculer en Direction (lecture seule)</span>
-          </button>
+        <div className="space-y-4 pt-2">
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              disabled={switching}
+              onClick={() => void switchRole("admin")}
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-dark)] disabled:opacity-60"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Basculer en Administrateur IFT</span>
+            </button>
+            <button
+              type="button"
+              disabled={switching}
+              onClick={() => void switchRole("direction")}
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/50 px-5 text-sm font-semibold text-[var(--txt)] hover:border-[var(--accent)] disabled:opacity-60"
+            >
+              <span>Basculer en Direction (lecture seule)</span>
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/50 p-4 text-left sm:p-5">
+            <h2 className="m-0 font-display text-sm font-bold text-[var(--txt)]">
+              Comptes de test par rôle (Évaluation jury)
+            </h2>
+            <p className="m-0 mt-1 text-xs text-[var(--mute)]">
+              Chaque profil ci-dessous reflète les permissions réelles côté serveur.
+            </p>
+
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-xs">
+                <div className="font-semibold text-[var(--txt)]">1) Admin Institut</div>
+                <div className="mt-0.5 text-[var(--mute)]">aicha.kossi@ift-lome.tg</div>
+                <div className="mt-1 text-[11px] text-[var(--mute)]">
+                  Pilotage complet : événements, capture terrain, conventions, audit &amp; Notion.
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-xs">
+                <div className="font-semibold text-[var(--txt)]">2) Direction IFT</div>
+                <div className="mt-0.5 text-[var(--mute)]">direction@ift-lome.tg</div>
+                <div className="mt-1 text-[11px] text-[var(--mute)]">
+                  Lecture seule consolidée : impact, conventions et journal d&apos;audit.
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-xs sm:col-span-2">
+                <div className="font-semibold text-[var(--txt)]">
+                  3) Responsable communauté · Togolaises In Science
+                </div>
+                <div className="mt-0.5 text-[var(--mute)]">
+                  contact@togolaisesinscience.org
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={switching}
+                    onClick={() => void switchRole("member")}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-3.5 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/20 disabled:opacity-60"
+                  >
+                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Basculer en Responsable communauté</span>
+                  </button>
+                  <Link
+                    href="/contribuer"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 px-3.5 text-xs font-semibold text-[var(--txt)] no-underline hover:border-[var(--accent)]"
+                  >
+                    Accéder à /contribuer
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-xs sm:col-span-2">
+                <div className="font-semibold text-[var(--txt)]">4) Visiteur public</div>
+                <div className="mt-0.5 text-[var(--mute)]">
+                  Lecture seule sans convention (agenda, carte de l&apos;écosystème et ressources publiques).
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
     </section>
@@ -162,6 +226,16 @@ export function AdminDashboard({
   const [newEventOpen, setNewEventOpen] = useState(
     openNewEventInitially && actor.role === "admin",
   );
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  useEffect(() => {
+    if (!guideOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setGuideOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [guideOpen]);
 
   // Briefing lundi
   const [briefingLoading, setBriefingLoading] = useState(false);
@@ -357,6 +431,16 @@ export function AdminDashboard({
               Vue Direction (lecture seule) · utilisez les onglets ci-dessous pour consulter les données.
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            aria-expanded={guideOpen}
+            className="ml-auto inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-[#D8E5FF] transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+          >
+            <BookOpen className="h-4 w-4 text-[#9DBBFF]" aria-hidden="true" />
+            <span>Guide rapide (5 min)</span>
+          </button>
         </div>
       </section>
 
@@ -826,6 +910,111 @@ export function AdminDashboard({
                 className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-white/20 bg-white/5 px-4 text-xs font-semibold text-white"
               >
                 Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Modale Guide rapide Admin IFT (5 min) */}
+      {guideOpen ? (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGuideOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-quick-guide-title"
+            className="max-h-[90vh] w-full max-w-[640px] space-y-4 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--noir)] p-5 text-[#F2F6FF] shadow-2xl sm:p-6"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-[#9DBBFF]" aria-hidden="true" />
+                <h2
+                  id="admin-quick-guide-title"
+                  className="m-0 font-display text-lg font-bold text-white"
+                >
+                  Guide rapide Admin IFT (5 min)
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                aria-label="Fermer le guide rapide"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white/10"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="m-0 text-xs leading-relaxed text-[#AEBBDD]">
+              Les 5 réflexes essentiels pour piloter l&apos;écosystème numérique de
+              l&apos;Institut français du Togo sans angle mort.
+            </p>
+
+            <ol className="m-0 list-none space-y-2.5 p-0 text-xs">
+              <li className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <strong className="block text-white">
+                  1. Détecteur d&apos;oublis &amp; alertes
+                </strong>
+                <span className="mt-1 block leading-relaxed text-[#D8E5FF]">
+                  Consultez la vue d&apos;ensemble dès le lundi matin : chaque alerte
+                  (compte rendu manquant, émargement vide, convention proche de
+                  l&apos;échéance) vous emmène directement vers l&apos;action corrective.
+                </span>
+              </li>
+              <li className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <strong className="block text-white">
+                  2. Création d&apos;événement &amp; QR Check-in
+                </strong>
+                <span className="mt-1 block leading-relaxed text-[#D8E5FF]">
+                  Créez l&apos;événement via « + Nouvel événement » (touche N), puis
+                  affichez le QR Check-in à l&apos;entrée : émargement anonyme en 10
+                  secondes, fonctionnel même hors-ligne.
+                </span>
+              </li>
+              <li className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <strong className="block text-white">
+                  3. Capture terrain 2 min &amp; validation humaine
+                </strong>
+                <span className="mt-1 block leading-relaxed text-[#D8E5FF]">
+                  À chaud après la séance, saisissez les points clés via « Capture terrain
+                  (2 min) » et validez les propositions soumises par les communautés dans
+                  l&apos;onglet dédié.
+                </span>
+              </li>
+              <li className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <strong className="block text-white">
+                  4. Conventions confidentielles &amp; PDF
+                </strong>
+                <span className="mt-1 block leading-relaxed text-[#D8E5FF]">
+                  Suivez les engagements financiers, dates d&apos;expiration et pièces PDF
+                  dans l&apos;onglet Conventions (strictement invisibles au public et aux
+                  membres externes).
+                </span>
+              </li>
+              <li className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <strong className="block text-white">
+                  5. Synchro &amp; résolution de conflits Notion
+                </strong>
+                <span className="mt-1 block leading-relaxed text-[#D8E5FF]">
+                  Vérifiez l&apos;onglet Notion lorsqu&apos;un badge d&apos;écart apparaît
+                  et arbitrez manuellement la version à conserver sans perte de données.
+                </span>
+              </li>
+            </ol>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-[var(--accent)] px-5 text-xs font-semibold text-white hover:bg-[var(--accent-dark)]"
+              >
+                Compris, fermer
               </button>
             </div>
           </div>

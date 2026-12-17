@@ -130,6 +130,9 @@ export const EventFilterSchema = z.object({
 export const EventRegistrationCreateSchema = z.object({
   fullName: z.string().trim().min(2, "Nom complet requis.").max(120),
   email: z.email("Adresse courriel invalide."),
+  consentAccepted: z.literal(true, {
+    error: "Votre consentement explicite est requis pour finaliser l'inscription.",
+  }),
   website: z.string().max(0, "Détection anti-robot déclenchée.").optional(),
 });
 
@@ -138,6 +141,7 @@ export const CheckinItemSchema = z.object({
   ageGroup: AgeGroupSchema,
   gender: GenderSchema,
   checkedAt: IsoDateTimeSchema.optional(),
+  consentAccepted: z.boolean().optional(),
 });
 
 export const CheckinSubmissionSchema = z.union([

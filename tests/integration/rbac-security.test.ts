@@ -9,6 +9,7 @@ import { GET as getWeeklyBriefing } from "@/app/api/cron/weekly-briefing/route";
 import { POST as postDemoReset } from "@/app/api/demo/reset/route";
 import { POST as postDemoSimulate } from "@/app/api/demo/simulate-event/route";
 import { GET as getEventCheckins } from "@/app/api/events/[id]/checkin/route";
+import { POST as postEventRegister } from "@/app/api/events/[id]/register/route";
 import {
   createDemoActorForRole,
   DEMO_COOKIE_NAME,
@@ -268,5 +269,63 @@ describe("Sécurité RBAC & Isolation des données sensibles (Route Handlers ré
       }),
     );
     expect(valid.status).toBe(200);
+  });
+
+  it("exige un consentement explicite (RGPD / Loi n° 2019-014) sur POST /api/events/[id]/register", async () => {
+    const missingConsentRes = await postEventRegister(
+      new Request(`http://localhost:3000/api/events/${SEED_IDS.events.ev09}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: "Afi Mensah",
+          email: `test-rgpd-missing-${Date.now()}@example.tg`,
+        }),
+      }),
+      { params: Promise.resolve({ id: SEED_IDS.events.ev09 }) },
+    );
+    expect(missingConsentRes.status).toBe(422);
+    const missingBody = (await missingConsentRes.json()) as {
+      error: { code: string; details?: { fieldErrors?: Record<string, string[]> } };
+    };
+    expect(missingBody.error.code).toBe("VALIDATION_ERROR");
+    expect(missingBody.error.details?.fieldErrors?.consentAccepted).toBeDefined();
+
+    const falseConsentRes = await postEventRegister(
+      new Request(`http://localhost:3000/api/events/${SEED_IDS.events.ev09}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: "Afi Mensah",
+          email: `test-rgpd-false-${Date.now()}@example.tg`,
+          consentAccepted: false,
+        }),
+      }),
+      { params: Promise.resolve({ id: SEED_IDS.events.ev09 }) },
+    );
+    expect(falseConsentRes.status).toBe(422);
+    const falseBody = (await falseConsentRes.json()) as {
+      error: { code: string; details?: { fieldErrors?: Record<string, string[]> } };
+    };
+    expect(falseBody.error.code).toBe("VALIDATION_ERROR");
+    expect(falseBody.error.details?.fieldErrors?.consentAccepted).toBeDefined();
+
+    const validRes = await postEventRegister(
+      new Request(`http://localhost:3000/api/events/${SEED_IDS.events.ev09}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: "Afi Mensah",
+          email: `test-rgpd-${Date.now()}@example.tg`,
+          consentAccepted: true,
+        }),
+      }),
+      { params: Promise.resolve({ id: SEED_IDS.events.ev09 }) },
+    );
+    expect(validRes.status).toBe(201);
+    const validBody = (await validRes.json()) as {
+      registration: { id: string; eventId: string; status: string };
+    };
+    expect(validBody.registration.eventId).toBe(SEED_IDS.events.ev09);
+    expect(validBody.registration.status).toBe("confirmed");
   });
 });

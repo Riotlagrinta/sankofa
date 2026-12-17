@@ -97,6 +97,7 @@ export function AgendaViews({
   const [registerEvent, setRegisterEvent] = useState<EventItem | null>(null);
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
+  const [regConsent, setRegConsent] = useState(false);
   const [regWebsiteHoneypot, setRegWebsiteHoneypot] = useState("");
   const [regSubmitting, setRegSubmitting] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
@@ -172,6 +173,7 @@ export function AgendaViews({
     setRegisterEvent(ev);
     setRegName("");
     setRegEmail("");
+    setRegConsent(false);
     setRegWebsiteHoneypot("");
     setRegError(null);
     setRegResult(null);
@@ -180,6 +182,12 @@ export function AgendaViews({
   const submitRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!registerEvent || regSubmitting) return;
+    if (!regConsent) {
+      setRegError(
+        "Veuillez accepter le traitement de vos coordonnées pour finaliser l'inscription.",
+      );
+      return;
+    }
     setRegError(null);
     setRegSubmitting(true);
 
@@ -192,6 +200,7 @@ export function AgendaViews({
           body: JSON.stringify({
             fullName: regName.trim(),
             email: regEmail.trim(),
+            consentAccepted: regConsent,
             website: regWebsiteHoneypot,
           }),
         },
@@ -649,6 +658,28 @@ export function AgendaViews({
                     value={regWebsiteHoneypot}
                     onChange={(e) => setRegWebsiteHoneypot(e.target.value)}
                   />
+                </div>
+
+                <div className="flex min-h-[44px] items-start gap-2.5 rounded-xl border border-white/15 bg-white/5 p-3 text-xs leading-relaxed text-[#D8E5FF]">
+                  <input
+                    id="reg-consent"
+                    type="checkbox"
+                    required
+                    checked={regConsent}
+                    onChange={(e) => setRegConsent(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[var(--accent)]"
+                  />
+                  <label htmlFor="reg-consent" className="cursor-pointer">
+                    J&apos;accepte que mes coordonnées (nom et courriel) soient utilisées
+                    uniquement pour gérer ma participation à cet événement, conformément au
+                    RGPD et à la loi togolaise n° 2019-014.{" "}
+                    <Link
+                      href="/confidentialite"
+                      className="font-semibold text-[#9DBBFF] underline hover:text-white"
+                    >
+                      En savoir plus
+                    </Link>
+                  </label>
                 </div>
 
                 {regError ? (
